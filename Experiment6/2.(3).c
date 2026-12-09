@@ -6,15 +6,14 @@
 #define M (2 * N - 1)   
 
 typedef struct {
-    char   ch;          /* '*' for internal nodes */
+    char   ch;       
     double weight;
     int    parent, lchild, rchild;
 } HTNode;
 
-typedef HTNode  *HuffmanTree;   /* HT[0] unused */
-typedef char   **HuffmanCode;   /* HC[0] unused */
+typedef HTNode  *HuffmanTree;  
+typedef char   **HuffmanCode;  
 
-/* pick the two smallest weights with parent == 0 in HT[1..upto] */
 static void select_two_min(HuffmanTree HT, int upto, int *s1, int *s2)
 {
     int i;
@@ -30,7 +29,6 @@ static void select_two_min(HuffmanTree HT, int upto, int *s1, int *s2)
     }
 }
 
-/* (1) construct the tree; print each merge step */
 static void build_huffman_tree(HuffmanTree HT)
 {
     int i, s1, s2;
@@ -38,8 +36,8 @@ static void build_huffman_tree(HuffmanTree HT)
     for (i = N + 1; i <= M; ++i) {
         select_two_min(HT, i - 1, &s1, &s2);
         HT[s1].parent = HT[s2].parent = i;
-        HT[i].lchild  = s1;   /* smaller weight -> left  -> 0 */
-        HT[i].rchild  = s2;   /* larger  weight -> right -> 1 */
+        HT[i].lchild  = s1;  
+        HT[i].rchild  = s2;   
         HT[i].weight  = HT[s1].weight + HT[s2].weight;
         HT[i].ch      = '*';
         printf("  %2d. HT[%2d](%4.2f) + HT[%2d](%4.2f) = %4.2f  -> HT[%2d]\n",
@@ -58,7 +56,6 @@ static void print_ht_table(HuffmanTree HT)
                HT[i].parent, HT[i].lchild, HT[i].rchild);
 }
 
-/* (2) left=0 right=1, (3) root-to-leaf path is the code */
 static void print_tree(HuffmanTree HT, int root, int depth, const char *edge)
 {
     int k;
@@ -81,7 +78,7 @@ static void build_codes(HuffmanTree HT, HuffmanCode HC)
         start = N;
         c = i;
         p = HT[i].parent;
-        while (p != 0) {                       /* walk up, then reverse */
+        while (p != 0) {                      
             cd[--start] = (HT[p].lchild == c) ? '0' : '1';
             c = p;
             p = HT[p].parent;
@@ -92,7 +89,6 @@ static void build_codes(HuffmanTree HT, HuffmanCode HC)
     free(cd);
 }
 
-/* fixed-length code: ceil(log2 N) bits, binary of (i-1) */
 static int fixed_bits(void)
 {
     int bits = 0, x = 1;
@@ -155,7 +151,7 @@ int main(void)
                (int)strlen(HC[i]), fixed, HT[i].weight * strlen(HC[i]));
         wpl += HT[i].weight * strlen(HC[i]);
     }
-    avg  = wpl;                 /* weights sum to 1.0 */
+    avg  = wpl;                
     flen = (double)bits;
 
     printf("\n=== (4) compression ===\n");
@@ -168,7 +164,7 @@ int main(void)
            100.0 * avg, 100 * bits);
     printf("  prefix-free check : %s\n", is_prefix_free(HC) ? "OK" : "FAIL");
 
-    /* encode/decode self-check on "abcdefgh" */
+    
     for (i = 1; i <= N; ++i) strcat(bitstream, HC[i]);
     node = M;
     for (k = 0; bitstream[k]; ++k) {
